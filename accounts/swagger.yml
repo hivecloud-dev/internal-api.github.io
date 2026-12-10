@@ -1302,8 +1302,9 @@ paths:
         \n<p>\r\nSuporta carregamento sob demanda de dados relacionados via parâmetro\
         \ \"loadWith\":\r\n- \"tenant.tenantProperty\" — carrega as propriedades customizadas\
         \ do tenant\r\n- \"tenant.tenantAccess\" — carrega os acessos vinculados ao\
-        \ tenant\r\n- \"tenant.dataSource\" — carrega as configurações do data source\r\
-        \n- \"tenant.planos\" — carrega o detalhamento dos planos contratados"
+        \ tenant\r\n- \"tenant.dataSource\" — carrega as configurações do data source,\
+        \ com usuário e senha do banco: só para token de\r\nproduto (CTE, MDFE, 3PL\
+        \ ou HUB)\r\n- \"tenant.planos\" — carrega o detalhamento dos planos contratados"
       parameters:
         - name: id
           description: identificador único do tenant
@@ -1321,8 +1322,9 @@ paths:
               type: string
       responses:
         200:
-          description: "200 OK com o TenantDto preenchido, ou 404 Not Found se o tenant\
-            \ não existir"
+          description: "200 OK com o TenantDto preenchido, 404 Not Found se o tenant\
+            \ não existir, ou 403 Forbidden se pedir\r\n\"tenant.dataSource\" sem\
+            \ token de produto"
           content:
             application/json:
               schema:
