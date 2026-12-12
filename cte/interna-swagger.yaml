@@ -34,6 +34,7 @@ tags:
   - name: Ctes
   - name: Dce Configuracao
   - name: Dce
+  - name: Emissao Parceiro
   - name: Emitir Cte
   - name: Empresa Adicional
   - name: Empresas
@@ -46,6 +47,7 @@ tags:
   - name: Exportacao Xls Envolvido
   - name: Google Tag Manager Controller
   - name: Importacao Cte Nfe
+  - name: Importacao Rota Mercado Livre
   - name: Importar Dce
   - name: Imprimir Carta Correcao
   - name: Imprimir Documento Cte
@@ -1522,6 +1524,100 @@ paths:
         "403":
           $ref: '#/components/responses/Forbidden'
       x-operation-name: getOpcoesColunasCustomizadas
+  /v1/configuracoes/aliquotas-efetivas-simples-nacional:
+    get:
+      tags:
+        - Configuracoes
+      operationId: ConfiguracoesV1ControllerImp.listarAliquotasEfetivasSimplesNacional
+      description: "Lista as alíquotas efetivas do IBS e da CBS do Simples Nacional\
+        \ da empresa (NT CT-e 2026.005), com a situação\r\nde cada competência e os\
+        \ indicadores do regime de apuração. Paginado de 6 em 6: sem {@code pageNumber},\r\
+        \ndevolve a página da competência vigente, com ela primeiro (D-018)."
+      parameters:
+        - name: empresaId
+          in: header
+          required: true
+          schema:
+            type: string
+        - name: pageNumber
+          in: query
+          required: false
+          schema:
+            type: integer
+            format: int32
+      responses:
+        200:
+          description: "alíquotas por competência ({@code AAAA-MM}), {@code pageMetadata},\
+            \ {@code exigeAliquota} e\r\n        {@code informaSomenteCbs}."
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AliquotasEfetivasSimplesNacionalDto'
+        "401":
+          $ref: '#/components/responses/Unauthorized'
+        "403":
+          $ref: '#/components/responses/Forbidden'
+      x-operation-name: listarAliquotasEfetivasSimplesNacional
+    put:
+      tags:
+        - Configuracoes
+      operationId: ConfiguracoesV1ControllerImp.salvarAliquotasEfetivasSimplesNacional
+      description: "Grava as alíquotas efetivas do Simples Nacional por competência:\
+        \ cria as novas e atualiza as existentes.\r\nUm item inválido recusa o lote\
+        \ inteiro (400)."
+      parameters:
+        - name: empresaId
+          in: header
+          required: true
+          schema:
+            type: string
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AliquotasEfetivasSimplesNacionalDto'
+      responses:
+        200:
+          description: sem conteúdo.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Void'
+        "401":
+          $ref: '#/components/responses/Unauthorized'
+        "403":
+          $ref: '#/components/responses/Forbidden'
+      x-operation-name: salvarAliquotasEfetivasSimplesNacional
+  /v1/configuracoes/aliquotas-efetivas-simples-nacional/{competencia}:
+    delete:
+      tags:
+        - Configuracoes
+      operationId: ConfiguracoesV1ControllerImp.excluirAliquotaEfetivaSimplesNacional
+      description: "Exclui as alíquotas efetivas do Simples Nacional de uma competê\
+        ncia; competência encerrada não pode ser\r\nexcluída (400)."
+      parameters:
+        - name: competencia
+          in: path
+          required: true
+          schema:
+            type: string
+        - name: empresaId
+          in: header
+          required: true
+          schema:
+            type: string
+      responses:
+        200:
+          description: sem conteúdo.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Void'
+        "401":
+          $ref: '#/components/responses/Unauthorized'
+        "403":
+          $ref: '#/components/responses/Forbidden'
+      x-operation-name: excluirAliquotaEfetivaSimplesNacional
   /v1/configuracoes/configuracao-empresa:
     get:
       tags:
@@ -3945,6 +4041,118 @@ paths:
         "403":
           $ref: '#/components/responses/Forbidden'
       x-operation-name: configuracoesGerais
+  /v1/configuracoes/integracoes/ativar-emissao-parceiro:
+    post:
+      tags:
+        - Emissao Parceiro
+      operationId: EmissaoParceiroControllerImp.ativarEmissaoParceiro
+      parameters:
+        - name: empresaId
+          in: header
+          required: true
+          schema:
+            type: string
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ConfiguracaoEmissaoParceiroDto'
+      responses:
+        200:
+          description: successful operation
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Void'
+        "401":
+          $ref: '#/components/responses/Unauthorized'
+        "403":
+          $ref: '#/components/responses/Forbidden'
+      x-operation-name: ativarEmissaoParceiro
+  /v1/configuracoes/integracoes/buscar-emissao-parceiro:
+    get:
+      tags:
+        - Emissao Parceiro
+      operationId: EmissaoParceiroControllerImp.buscarEmissaoParceiro
+      parameters:
+        - name: empresaId
+          in: header
+          required: true
+          schema:
+            type: string
+        - name: tipoParceiro
+          in: query
+          required: true
+          schema:
+            type: string
+      responses:
+        200:
+          description: successful operation
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ConfiguracaoEmissaoParceiroDto'
+        "401":
+          $ref: '#/components/responses/Unauthorized'
+        "403":
+          $ref: '#/components/responses/Forbidden'
+      x-operation-name: buscarEmissaoParceiro
+  /v1/configuracoes/integracoes/emissao-parceiro-ativa:
+    get:
+      tags:
+        - Emissao Parceiro
+      operationId: EmissaoParceiroControllerImp.emissaoParceiroAtiva
+      parameters:
+        - name: empresaId
+          in: header
+          required: true
+          schema:
+            type: string
+        - name: tipoParceiro
+          in: query
+          required: true
+          schema:
+            type: string
+      responses:
+        200:
+          description: successful operation
+          content:
+            application/json:
+              schema:
+                type: boolean
+        "401":
+          $ref: '#/components/responses/Unauthorized'
+        "403":
+          $ref: '#/components/responses/Forbidden'
+      x-operation-name: emissaoParceiroAtiva
+  /v1/configuracoes/integracoes/remover-emissao-parceiro:
+    post:
+      tags:
+        - Emissao Parceiro
+      operationId: EmissaoParceiroControllerImp.removerEmissaoParceiro
+      parameters:
+        - name: empresaId
+          in: header
+          required: true
+          schema:
+            type: string
+        - name: tipoParceiro
+          in: query
+          required: true
+          schema:
+            type: string
+      responses:
+        200:
+          description: successful operation
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Void'
+        "401":
+          $ref: '#/components/responses/Unauthorized'
+        "403":
+          $ref: '#/components/responses/Forbidden'
+      x-operation-name: removerEmissaoParceiro
   /v1/ctes/averbacao/{id}/consultar-status:
     get:
       tags:
@@ -4541,6 +4749,37 @@ paths:
         "403":
           $ref: '#/components/responses/Forbidden'
       x-operation-name: salvarCrt
+  /v1/empresas/salvar-regime-apuracao-ibs-cbs:
+    put:
+      tags:
+        - Empresas
+      operationId: EmpresasV1ControllerImp.salvarRegimeApuracaoIbsCbs
+      description: "Salva o regime de apuração do IBS e da CBS da empresa emitente\
+        \ (NT CT-e 2026.005).\r\nO regime precisa ser compatível com o CRT da empresa;\
+        \ nulo significa o padrão do Regime Normal."
+      parameters:
+        - name: empresaId
+          in: header
+          required: true
+          schema:
+            type: string
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SalvarRegimeApuracaoIbsCbsDto'
+      responses:
+        200:
+          description: 204 quando salvo
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Void'
+        "401":
+          $ref: '#/components/responses/Unauthorized'
+        "403":
+          $ref: '#/components/responses/Forbidden'
+      x-operation-name: salvarRegimeApuracaoIbsCbs
   /v1/empresas/suggestion:
     get:
       tags:
@@ -6452,6 +6691,110 @@ paths:
         "403":
           $ref: '#/components/responses/Forbidden'
       x-operation-name: possuiPlanoConsulta
+  /v1/ctes/mercado-livre/buscar-documentos-rota:
+    post:
+      tags:
+        - Importacao Rota Mercado Livre
+      operationId: ImportacaoRotaMercadoLivreControllerImp.buscarDocumentosRota
+      parameters:
+        - name: empresaId
+          in: header
+          required: true
+          schema:
+            type: string
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/BuscaDocumentosRotaMercadoLivreDto'
+      responses:
+        200:
+          description: successful operation
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TransactionID'
+        "401":
+          $ref: '#/components/responses/Unauthorized'
+        "403":
+          $ref: '#/components/responses/Forbidden'
+      x-operation-name: buscarDocumentosRota
+  /v1/ctes/mercado-livre/buscar-documentos-rota/{id}/consultar-status:
+    get:
+      tags:
+        - Importacao Rota Mercado Livre
+      operationId: ImportacaoRotaMercadoLivreControllerImp.buscarDocumentosRotaConsultarStatus
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        200:
+          description: successful operation
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TransactionCompleted'
+        "401":
+          $ref: '#/components/responses/Unauthorized'
+        "403":
+          $ref: '#/components/responses/Forbidden'
+      x-operation-name: buscarDocumentosRotaConsultarStatus
+  /v1/ctes/mercado-livre/buscar-documentos-rota/{id}/obter-resultado:
+    get:
+      tags:
+        - Importacao Rota Mercado Livre
+      operationId: ImportacaoRotaMercadoLivreControllerImp.buscarDocumentosRotaObterResultado
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        200:
+          description: successful operation
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DocumentosRotaMercadoLivreDto'
+        "401":
+          $ref: '#/components/responses/Unauthorized'
+        "403":
+          $ref: '#/components/responses/Forbidden'
+      x-operation-name: buscarDocumentosRotaObterResultado
+  /v1/ctes/mercado-livre/importar-documentos-rota:
+    post:
+      tags:
+        - Importacao Rota Mercado Livre
+      operationId: ImportacaoRotaMercadoLivreControllerImp.importarDocumentosRota
+      parameters:
+        - name: empresaId
+          in: header
+          required: true
+          schema:
+            type: string
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ImportacaoDocumentosRotaMercadoLivreDto'
+      responses:
+        200:
+          description: successful operation
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/ImportarCteNfe'
+        "401":
+          $ref: '#/components/responses/Unauthorized'
+        "403":
+          $ref: '#/components/responses/Forbidden'
+      x-operation-name: importarDocumentosRota
   /v1/dces/importar-dce-lista:
     post:
       tags:
@@ -7509,6 +7852,39 @@ paths:
         "403":
           $ref: '#/components/responses/Forbidden'
       x-operation-name: calcularCbsIbs
+  /v1/ctes/calcular-ibs-cbs-sn:
+    post:
+      tags:
+        - Valores Taxas Ctes
+      operationId: ValoresTaxasCtesV1ControllerImp.calcularIbsCbsSn
+      description: "Calcula o IBS/CBS do Simples Nacional (NT CT-e 2026.005): grupos\
+        \ aplicáveis ao regime da empresa, alíquotas\r\nefetivas da competência da\
+        \ data de emissão e valores (base × alíquota ÷ 100, 2 casas, HALF_UP).\r\n\
+        Sem alíquota cadastrada para a competência, ou com empresa inexistente, responde\
+        \ 400."
+      parameters:
+        - name: empresaId
+          in: header
+          required: true
+          schema:
+            type: string
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CalculoIbsCbsSnRequestDto'
+      responses:
+        200:
+          description: "grupos, alíquotas e valores do IBS/CBS do Simples Nacional."
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CalculoIbsCbsSnResponseDto'
+        "401":
+          $ref: '#/components/responses/Unauthorized'
+        "403":
+          $ref: '#/components/responses/Forbidden'
+      x-operation-name: calcularIbsCbsSn
   /v1/ctes/calcular-icms:
     post:
       tags:
@@ -7984,6 +8360,24 @@ components:
         percentualReducao:
           type: number
           format: double
+    AliquotaEfetivaSimplesNacionalDto:
+      description: Alíquotas efetivas do IBS e da CBS do Simples Nacional de uma competência.
+      type: object
+      properties:
+        competencia:
+          description: "Competência no formato {@code AAAA-MM}."
+          type: string
+        aliquotaIbs:
+          description: "Alíquota efetiva do IBS (%), até 4 casas decimais."
+          type: number
+          format: double
+        aliquotaCbs:
+          description: "Alíquota efetiva da CBS (%), até 4 casas decimais."
+          type: number
+          format: double
+        situacao:
+          description: Situação da competência (somente leitura).
+          $ref: '#/components/schemas/SituacaoAliquotaSnDto'
     AliquotaIBSDto:
       type: object
       properties:
@@ -8002,6 +8396,29 @@ components:
         percentualReducao:
           type: number
           format: double
+    AliquotasEfetivasSimplesNacionalDto:
+      description: "Alíquotas efetivas do Simples Nacional da empresa. Na leitura,\
+        \ traz também os indicadores do regime."
+      required:
+        - aliquotasEfetivasSimplesNacional
+      type: object
+      properties:
+        aliquotasEfetivasSimplesNacional:
+          type: array
+          items:
+            $ref: '#/components/schemas/AliquotaEfetivaSimplesNacionalDto'
+        informaSomenteCbs:
+          description: "Somente leitura: o regime informa apenas a CBS (o IBS é ignorado\
+            \ na gravação)."
+          type: boolean
+        exigeAliquota:
+          description: "Somente leitura: o regime de apuração exige alíquota efetiva\
+            \ para emitir."
+          type: boolean
+        pageMetadata:
+          description: "Somente leitura: página de 6 alíquotas devolvida, com {@code\
+            \ number} a partir de 0 (D-018)."
+          $ref: '#/components/schemas/PageMetadata'
     AliquotasEspeciaisDto:
       type: object
       properties:
@@ -8254,6 +8671,16 @@ components:
           type: array
           items:
             $ref: '#/components/schemas/AverbacaoDadosResponse'
+    BuscaDocumentosRotaMercadoLivreDto:
+      required:
+        - numeroRota
+        - identificadorOrigem
+      type: object
+      properties:
+        numeroRota:
+          type: string
+        identificadorOrigem:
+          type: string
     BuscarAliquotasCbsIbsResponseDto:
       type: object
       properties:
@@ -8361,6 +8788,61 @@ components:
           $ref: '#/components/schemas/Cfop'
         classificacaoTributaria:
           type: string
+    CalculoIbsCbsSnRequestDto:
+      description: Dados para o cálculo do IBS/CBS do Simples Nacional (NT CT-e 2026.005).
+      required:
+        - dataEmissao
+        - valorBaseCalculo
+      type: object
+      properties:
+        dataEmissao:
+          description: "Data de emissão do CT-e ({@code yyyy-MM-dd}); define a competê\
+            ncia da alíquota efetiva."
+          type: string
+          format: date-time
+        valorBaseCalculo:
+          description: Base de cálculo do IBS/CBS.
+          type: number
+          format: double
+    CalculoIbsCbsSnResponseDto:
+      description: "Resultado do cálculo do IBS/CBS do Simples Nacional: grupos aplicá\
+        veis, alíquotas efetivas e valores."
+      type: object
+      properties:
+        competencia:
+          description: "Competência ({@code AAAA-MM}) da alíquota efetiva usada; CT-e\
+            \ do dia 1 usa o mês anterior."
+          type: string
+        regimeApuracaoIbsCbs:
+          description: "Regime de apuração efetivo da empresa ({@code null} no Regime\
+            \ Normal padrão e no MEI)."
+          $ref: '#/components/schemas/RegimeApuracaoIbsCbsDto'
+        apuraIbsCbsRegular:
+          description: O IBS/CBS é apurado pelo regime regular (alíquotas da calculadora
+            da reforma).
+          type: boolean
+        enviaGrupoSimplesNacional:
+          description: "O CT-e leva o grupo do Simples Nacional ({@code gTribSN})."
+          type: boolean
+        informaSomenteCbsSn:
+          description: "O grupo do Simples leva só a CBS ({@code gCBSSN})."
+          type: boolean
+        cbsZerada:
+          description: "A CBS do grupo regular ({@code gIBSCBS}) vai com alíquota\
+            \ zero (CRT 2 no Simples)."
+          type: boolean
+        aliquotaIbsSn:
+          type: number
+          format: double
+        valorIbsSn:
+          type: number
+          format: double
+        aliquotaCbsSn:
+          type: number
+          format: double
+        valorCbsSn:
+          type: number
+          format: double
     CamposDiferimento:
       type: object
       properties:
@@ -8792,6 +9274,17 @@ components:
           type: string
         selecionado:
           type: boolean
+    ConfiguracaoEmissaoParceiroDto:
+      required:
+        - tipoParceiro
+      type: object
+      properties:
+        tipoParceiro:
+          type: string
+        propriedades:
+          type: object
+          additionalProperties:
+            type: string
     ConfiguracaoEmpresaDto:
       type: object
       properties:
@@ -9117,6 +9610,14 @@ components:
           format: int32
       example:
         id: 99e39200-3bfb-465f-886f-85ee28e8cfda
+    CteAntecipacaoDto:
+      description: "Chave de acesso de um CT-e de antecipacao (NT CT-e 2026.002, item\
+        \ 7).\r\nCompoe o grupo ide/gPagAntecipado do CT-e de fornecimento (ide/tpPagAnt\
+        \ = 3)."
+      type: object
+      properties:
+        chaveAcesso:
+          type: string
     CteAvulsoCreate:
       type: object
       properties:
@@ -9934,11 +10435,7 @@ components:
         globalizado:
           type: boolean
         tipoDePagamentoAntecipado:
-          type: string
-          nullable: true
-          enum:
-            - ANTECIPACAO
-            - FORNECIMENTO
+          $ref: '#/components/schemas/TipoDePagamentoAntecipadoDto'
         responsavelFrete:
           $ref: '#/components/schemas/ResponsavelFrete'
         remetente:
@@ -9986,11 +10483,7 @@ components:
         dadosRejeicao:
           $ref: '#/components/schemas/DadosRejeicao'
         tipoDePagamentoAntecipado:
-          type: string
-          nullable: true
-          enum:
-            - ANTECIPACAO
-            - FORNECIMENTO
+          $ref: '#/components/schemas/TipoDePagamentoAntecipadoDto'
     DadosNfe:
       type: object
       properties:
@@ -10382,6 +10875,10 @@ components:
           type: array
           items:
             $ref: '#/components/schemas/DocAnterioresCreate'
+        impostoIbsCbs:
+          $ref: '#/components/schemas/ImpostoIbsCbs'
+        valorPrestacaoLiquido:
+          type: string
     Direcao:
       type: string
       enum:
@@ -10453,6 +10950,28 @@ components:
           type: string
         ufDestinatario:
           type: string
+    DocumentoRotaMercadoLivreDto:
+      type: object
+      properties:
+        tipo:
+          type: string
+        tipoDocumentoReferenciado:
+          type: string
+        chaveAcesso:
+          type: string
+        numero:
+          type: string
+        serie:
+          type: string
+        remetente:
+          type: string
+        destinatario:
+          type: string
+        valor:
+          type: number
+          format: double
+        importado:
+          type: boolean
     DocumentoTransporteAnterior:
       type: object
       properties:
@@ -10491,6 +11010,49 @@ components:
         dataEmissao:
           type: string
           format: date-time
+    DocumentosRotaMercadoLivreDto:
+      type: object
+      properties:
+        numeroRota:
+          type: string
+        identificadorOrigem:
+          type: string
+        origem:
+          type: string
+        destino:
+          type: string
+        quantidadeDocumentos:
+          type: integer
+          format: int32
+        valorTotal:
+          type: number
+          format: double
+        documentos:
+          type: array
+          items:
+            $ref: '#/components/schemas/DocumentoRotaMercadoLivreDto'
+        valorFreteTabela:
+          type: number
+        tipoVeiculoFrete:
+          $ref: '#/components/schemas/TipoVeiculoFreteMercadoLivreDto'
+        sentidoFrete:
+          $ref: '#/components/schemas/SentidoFreteMercadoLivreDto'
+        kmFrete:
+          type: integer
+          format: int32
+        kmRota:
+          type: integer
+          format: int32
+          description: KM da origem ao destino da rota calculado pela QualP, sugerido para o frete
+        veiculosTabelaAdesao:
+          type: array
+          description: Veiculos com frete na tabela de adesao do Mercado Livre para a rota; com eles o KM e opcional
+          items:
+            $ref: '#/components/schemas/TipoVeiculoFreteMercadoLivreDto'
+        saldosFrete:
+          type: object
+          additionalProperties:
+            type: number
     DuplicacaoCteResponse:
       type: object
       properties:
@@ -10629,6 +11191,11 @@ components:
         crt:
           description: Código do regime tributário (CRT).
           $ref: '#/components/schemas/TipoCRT'
+        regimeApuracaoIbsCbs:
+          description: "Regime de apuração do IBS e da CBS (NT CT-e 2026.005). Opcional:\
+            \ ausente mantém o valor gravado,\r\nou aplica o padrão do CRT na criaç\
+            ão e quando o CRT muda."
+          $ref: '#/components/schemas/RegimeApuracaoIbsCbsDto'
         cpfCnpjContabilidade:
           description: CPF/CNPJ da contabilidade.
           type: string
@@ -10733,6 +11300,8 @@ components:
           $ref: '#/components/schemas/Certificado'
         crt:
           $ref: '#/components/schemas/TipoCRT'
+        regimeApuracaoIbsCbs:
+          $ref: '#/components/schemas/RegimeApuracaoIbsCbsDto'
         loggedUserHasAccess:
           type: boolean
         situacao:
@@ -11476,12 +12045,33 @@ components:
           $ref: '#/components/schemas/LocalidadeCartaCorrecao'
         dadosRetirada:
           type: string
+    ImportacaoDocumentosRotaMercadoLivreDto:
+      required:
+        - idTransacao
+        - chavesAcesso
+      type: object
+      properties:
+        idTransacao:
+          type: string
+        chavesAcesso:
+          type: array
+          items:
+            type: string
+        tipoVeiculo:
+          $ref: '#/components/schemas/TipoVeiculoFreteMercadoLivreDto'
+        sentido:
+          $ref: '#/components/schemas/SentidoFreteMercadoLivreDto'
+        km:
+          type: integer
+          format: int32
     ImportarCteNfe:
       type: object
       properties:
         remetente:
           $ref: '#/components/schemas/EnvolvidoSummary'
         destinatario:
+          $ref: '#/components/schemas/EnvolvidoSummary'
+        expedidor:
           $ref: '#/components/schemas/EnvolvidoSummary'
         recebedor:
           $ref: '#/components/schemas/EnvolvidoSummary'
@@ -11516,6 +12106,9 @@ components:
           type: number
           format: double
         valorTotalFrete:
+          type: number
+          format: double
+        valorFreteTabela:
           type: number
           format: double
         tipo:
@@ -11863,11 +12456,6 @@ components:
       type: object
       properties:
         numeroContainer:
-          type: string
-    CteAntecipacaoDto:
-      type: object
-      properties:
-        chaveAcesso:
           type: string
     InfomacaoDocAnterior:
       type: object
@@ -12872,6 +13460,10 @@ components:
           - 9c015cc6-8471-4838-8391-e17fbc5a0a75
           - 7d231cf5-5111-456b-93d0-df6401762adb
         excel: true
+    ParceiroEmissaoDto:
+      type: string
+      enum:
+        - MERCADO_LIVRE
     PathComponentBuilder:
       type: object
     PerfilContaDto:
@@ -13064,6 +13656,8 @@ components:
           $ref: '#/components/schemas/RateioAgrupador'
         tipo:
           $ref: '#/components/schemas/RateioTipo'
+        parceiro:
+          $ref: '#/components/schemas/ParceiroEmissaoDto'
     RateioTipo:
       type: string
       enum:
@@ -13081,6 +13675,14 @@ components:
         aliquotaEfetiva:
           type: number
           format: double
+    RegimeApuracaoIbsCbsDto:
+      type: string
+      enum:
+        - SIMPLES_NACIONAL
+        - REGIME_REGULAR
+        - PENDENTE_SN_SEM_REGULAR
+        - PENDENTE_SN_EXCESSO_SEM_REGULAR
+        - PENDENTE_SN_COM_REGULAR
     RequestParam:
       type: object
       properties:
@@ -13219,6 +13821,13 @@ components:
       properties:
         crt:
           $ref: '#/components/schemas/TipoCRT'
+    SalvarRegimeApuracaoIbsCbsDto:
+      description: Regime de apuração do IBS e da CBS da empresa emitente. Nulo significa
+        o padrão do Regime Normal.
+      type: object
+      properties:
+        regimeApuracaoIbsCbs:
+          $ref: '#/components/schemas/RegimeApuracaoIbsCbsDto'
     SeguroCarga:
       type: object
       properties:
@@ -13252,6 +13861,14 @@ components:
           type: string
         cpfCnpjDoTomador:
           type: string
+    SentidoFreteMercadoLivreDto:
+      description: |
+        Sentido da viagem na tabela de frete SPOT - ETC do Mercado Livre.
+      type: string
+      enum:
+        - IDA
+        - VOLTA
+        - IDA_E_VOLTA
     SerguroMultiModal:
       type: object
       properties:
@@ -13313,6 +13930,12 @@ components:
           $ref: '#/components/schemas/Charset'
         originalPath:
           type: string
+    SituacaoAliquotaSnDto:
+      type: string
+      enum:
+        - PLANEJADA
+        - VIGENTE
+        - ENCERRADA
     SituacaoClienteSistemaPagamentoDto:
       type: string
       enum:
@@ -13592,6 +14215,17 @@ components:
         - PONTO_A_PONTO
         - CAPACIDADE_ENTRADA
         - CAPACIDADE_SAIDA
+    TipoDePagamentoAntecipadoDto:
+      description: "Tipo de pagamento antecipado do frete (NT CT-e 2026.002, item\
+        \ 7).\r\nTraduz para ide/tpPagAnt. Ausente (null) quando o frete nao envolve\
+        \ pagamento antecipado,\r\ncaso em que a tag nao e gerada no XML.\n  * `ANTECIPACAO`\
+        \ - CT-e de antecipacao: o pagamento foi recebido antes da prestacao. ide/tpPagAnt\
+        \ = 1.\n  * `FORNECIMENTO` - CT-e de fornecimento: a prestacao ja foi paga\
+        \ anteriormente. ide/tpPagAnt = 3.\n"
+      type: string
+      enum:
+        - ANTECIPACAO
+        - FORNECIMENTO
     TipoDoc:
       type: string
       enum:
@@ -13793,6 +14427,19 @@ components:
       enum:
         - USER
         - ADMIN
+    TipoVeiculoFreteMercadoLivreDto:
+      description: |
+        Tipos de veiculo da tabela de frete SPOT - ETC do Mercado Livre.
+      type: string
+      enum:
+        - VUC
+        - MEDIO
+        - TOCO
+        - TRUCK
+        - CARRETA_4_EIXOS
+        - CARRETA_5_EIXOS
+        - BITREM_7_EIXOS
+        - BITREM_9_EIXOS
     TipoVerificacao:
       type: string
       enum:
@@ -14116,6 +14763,8 @@ components:
         valorTotalFrete:
           type: number
           format: double
+        valorTotalPrestacaoLiquido:
+          type: string
     ValoresImpostos:
       type: object
       properties:
@@ -14143,6 +14792,8 @@ components:
           type: string
         valorAReceber:
           description: Valor a receber do tomador/cliente.
+          type: string
+        valorTotalPrestacaoLiquido:
           type: string
         cfop:
           description: CFOP do serviço.
