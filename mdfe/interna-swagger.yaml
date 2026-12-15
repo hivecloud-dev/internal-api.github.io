@@ -18,6 +18,11 @@ tags:
   - name: Avulso Mdfe
   - name: Cancelar Mdfe
   - name: Ciot
+  - name: Ciot Tac Agregado
+    description: "Cadastro do CIOT do contrato com o TAC agregado por placa e período,\
+      \ na filial do header empresaId (ADO-103405). Listagem, consulta e escrita só\
+      \ para admin; o /vigente fica aberto porque a tela de emissão o consulta. O\
+      \ número e o encerramento do CIOT são responsabilidade do cliente."
   - name: Colunas Customizadas
   - name: Configuracao Seguro
   - name: Configuracoes Autorizados Xml
@@ -5828,6 +5833,222 @@ paths:
         "403":
           $ref: '#/components/responses/Forbidden'
       x-operation-name: listaTodosAutorizadosXml
+  /v1/mdfes/configuracoes/ciot-tac-agregado:
+    get:
+      tags:
+        - Ciot Tac Agregado
+      operationId: CiotTacAgregadoControllerImp.listar
+      description: Lista paginada da filial, do período mais recente para o mais antigo. Só admin.
+      parameters:
+        - name: empresaId
+          in: header
+          required: true
+          schema:
+            type: string
+        - name: pageNumber
+          in: query
+          required: false
+          schema:
+            type: integer
+            format: int32
+        - name: pageSize
+          in: query
+          required: false
+          schema:
+            type: integer
+            format: int32
+        - name: busca
+          in: query
+          required: false
+          description: Parte da placa ou do número do CIOT.
+          schema:
+            type: string
+        - name: situacao
+          in: query
+          required: false
+          schema:
+            type: string
+            enum:
+              - VIGENTE
+              - AGENDADO
+              - ENCERRADO
+      responses:
+        200:
+          description: successful operation
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  pageMetadata:
+                    $ref: '#/components/schemas/PageMetadata'
+                  nextLink:
+                    type: string
+                  previousLink:
+                    type: string
+                  content:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/CiotTacAgregadoDto'
+        "401":
+          $ref: '#/components/responses/Unauthorized'
+        "403":
+          $ref: '#/components/responses/Forbidden'
+      x-operation-name: listar
+    post:
+      tags:
+        - Ciot Tac Agregado
+      operationId: CiotTacAgregadoControllerImp.criar
+      description: "Cadastra. 400 com o campo em validations[].fieldName quando falta\
+        \ dado, o CIOT não tem 12 dígitos, o fim é antes do início, o veículo não é\
+        \ de terceiro ou o período cruza outro da mesma placa ou do mesmo CIOT. Só admin."
+      parameters:
+        - name: empresaId
+          in: header
+          required: true
+          schema:
+            type: string
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CiotTacAgregadoDto'
+      responses:
+        201:
+          description: successful operation
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CreateEntityReturnDto'
+        "400":
+          description: Dado inválido; o campo vem em validations[].fieldName.
+        "401":
+          $ref: '#/components/responses/Unauthorized'
+        "403":
+          $ref: '#/components/responses/Forbidden'
+      x-operation-name: criar
+  /v1/mdfes/configuracoes/ciot-tac-agregado/vigente:
+    get:
+      tags:
+        - Ciot Tac Agregado
+      operationId: CiotTacAgregadoControllerImp.vigente
+      description: CIOT cadastrado que vale para a placa na data. Aberto a qualquer usuário (usado na emissão).
+      parameters:
+        - name: empresaId
+          in: header
+          required: true
+          schema:
+            type: string
+        - name: placa
+          in: query
+          required: true
+          schema:
+            type: string
+        - name: data
+          in: query
+          required: false
+          description: yyyy-MM-dd; sem a data, hoje.
+          schema:
+            type: string
+            format: date
+      responses:
+        200:
+          description: successful operation
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CiotTacAgregadoVigenteDto'
+        204:
+          description: Sem CIOT cadastrado para a placa na data.
+        "401":
+          $ref: '#/components/responses/Unauthorized'
+      x-operation-name: vigente
+  /v1/mdfes/configuracoes/ciot-tac-agregado/{id}:
+    get:
+      tags:
+        - Ciot Tac Agregado
+      operationId: CiotTacAgregadoControllerImp.buscar
+      description: CIOT de TAC agregado pelo id. Só admin.
+      parameters:
+        - name: empresaId
+          in: header
+          required: true
+          schema:
+            type: string
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        200:
+          description: successful operation
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CiotTacAgregadoDto'
+        "401":
+          $ref: '#/components/responses/Unauthorized'
+        "403":
+          $ref: '#/components/responses/Forbidden'
+        "404":
+          description: Não encontrado na filial.
+      x-operation-name: buscar
+    put:
+      tags:
+        - Ciot Tac Agregado
+      operationId: CiotTacAgregadoControllerImp.editar
+      description: Edita com as mesmas validações do cadastro. Só admin.
+      parameters:
+        - name: empresaId
+          in: header
+          required: true
+          schema:
+            type: string
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CiotTacAgregadoDto'
+      responses:
+        204:
+          description: successful operation
+        "400":
+          description: Dado inválido; o campo vem em validations[].fieldName.
+        "401":
+          $ref: '#/components/responses/Unauthorized'
+        "403":
+          $ref: '#/components/responses/Forbidden'
+      x-operation-name: editar
+    delete:
+      tags:
+        - Ciot Tac Agregado
+      operationId: CiotTacAgregadoControllerImp.excluir
+      description: Exclui; MDF-e já emitido com o CIOT não muda. Só admin.
+      parameters:
+        - name: empresaId
+          in: header
+          required: true
+          schema:
+            type: string
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        204:
+          description: successful operation
+        "401":
+          $ref: '#/components/responses/Unauthorized'
+        "403":
+          $ref: '#/components/responses/Forbidden'
+      x-operation-name: excluir
   /v1/mdfes/configuracoes/padrao:
     get:
       tags:
@@ -8830,6 +9051,69 @@ components:
           items:
             type: string
           uniqueItems: true
+    CiotTacAgregadoDto:
+      description: "CIOT de TAC agregado da filial (ADO-103405). Na escrita valem\
+        \ numero, veiculoId (veículo de terceiro) e o período por dia; o resto é só\
+        \ de leitura."
+      type: object
+      properties:
+        id:
+          type: string
+          readOnly: true
+        numero:
+          type: string
+          pattern: '^[0-9]{12}$'
+          example: '432100987654'
+        veiculoId:
+          type: string
+          description: Cadastro atual da placa; vazio na leitura se o veículo foi excluído.
+        placa:
+          type: string
+          readOnly: true
+        proprietarioNome:
+          type: string
+          readOnly: true
+        proprietarioCpfCnpj:
+          type: string
+          readOnly: true
+        proprietarioRntrc:
+          type: string
+          readOnly: true
+        dataInicio:
+          type: string
+          format: date
+        dataFim:
+          type: string
+          format: date
+        situacao:
+          type: string
+          readOnly: true
+          enum:
+            - VIGENTE
+            - AGENDADO
+            - ENCERRADO
+        usuario:
+          type: string
+          readOnly: true
+          description: Login de quem cadastrou ou alterou por último.
+    CiotTacAgregadoVigenteDto:
+      type: object
+      properties:
+        id:
+          type: string
+        numero:
+          type: string
+        cpfCnpjResponsavel:
+          type: string
+          description: Documento da filial, responsável no infCIOT.
+        placa:
+          type: string
+        dataInicio:
+          type: string
+          format: date
+        dataFim:
+          type: string
+          format: date
     CiotConsultaStatusDto:
       required:
         - idCiot
@@ -8971,6 +9255,9 @@ components:
           type: boolean
         validarDocumentoJaUtilizado:
           type: boolean
+        pdfSimplificadoCiot:
+          type: boolean
+          description: Chave ciot.pdf.simplificado (folha de rosto simplificada na impressão do CIOT)
     ConfigurarCertificadoWrapper:
       type: object
       properties:
@@ -9264,6 +9551,9 @@ components:
           type: boolean
         validarDocumentoJaUtilizado:
           type: boolean
+        pdfSimplificadoCiot:
+          type: boolean
+          description: Chave ciot.pdf.simplificado (folha de rosto simplificada na impressão do CIOT)
     CteDadosDto:
       type: object
       properties:
@@ -11638,6 +11928,11 @@ components:
           description: "Pedido: {@code null} (não informado) preserva a escolha atual;\
             \ {@code true}/{@code false} é escolha explícita.\r\nResposta: se o cliente\
             \ optou pela importação automática."
+          type: boolean
+        pdfSimplificadoCiot:
+          description: "Chave ciot.pdf.simplificado da empresa (folha de rosto simplificada\
+            \ na impressão do CIOT). Pedido: null não altera. Resposta: valor gravado\
+            \ (false sem a chave)."
           type: boolean
         estadoAutomatica:
           description: Somente leitura (ignorados no pedido).
