@@ -32,6 +32,9 @@ tags:
     description: Serviços básicos da entidade Organização
   - name: Organizacao Empresa
     description: Controller REST responsável pelo gerenciamento de Empresas por tenant.
+  - name: Organizacao Mercado Livre
+    description: "Cadastro das transportadoras do Mercado Livre. Só o n8n acessa,\
+      \ com HiveJWT de origem {@code N8N} (ADO-103409)"
   - name: Pesquisa V1
     description: Serviços básicos da Pesquisa
   - name: Product Data Source
@@ -1217,6 +1220,32 @@ paths:
         "403":
           $ref: '#/components/responses/Forbidden'
       x-operation-name: list
+  /v1/organizacoes/mercado-livre:
+    post:
+      tags:
+        - Organizacao Mercado Livre
+      operationId: OrganizacaoMercadoLivreControllerImp.criar
+      description: "Cria a organização já vinculada à principal do Mercado Livre da\
+        \ etapa de entrega. O CNPJ pode já ser de outro\r\ncliente: só é recusado\
+        \ quando já está vinculado à mesma principal"
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CriarOrganizacaoMercadoLivreDto'
+        description: Dados do cadastro
+      responses:
+        200:
+          description: Organização criada e o texto da notificação
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/OrganizacaoMercadoLivreDto'
+        "401":
+          $ref: '#/components/responses/Unauthorized'
+        "403":
+          $ref: '#/components/responses/Forbidden'
+      x-operation-name: criar
   /v1/pesquisas/registrar-dados:
     post:
       tags:
@@ -1825,6 +1854,31 @@ components:
             codigoUf: 51
             uf: PE
             cep: 52000000
+    CriarOrganizacaoMercadoLivreDto:
+      description: Dados do cadastro feito pela landing page do Mercado Livre (ADO-103409)
+      required:
+        - etapaEntrega
+        - emailFinanceiro
+        - nomeResponsavel
+        - loginUsuarioAdministrador
+        - empresa
+      type: object
+      properties:
+        etapaEntrega:
+          description: Etapa da entrega; define a organização principal
+          $ref: '#/components/schemas/EtapaEntregaMercadoLivreDto'
+        emailFinanceiro:
+          description: Email do setor financeiro
+          type: string
+        nomeResponsavel:
+          description: Nome do responsável no setor financeiro
+          type: string
+        loginUsuarioAdministrador:
+          description: "Login do usuário administrador, que já deve existir"
+          type: string
+        empresa:
+          description: Dados da empresa matriz
+          $ref: '#/components/schemas/CriarEmpresaDto'
     CriarVincularOrganizacaoRequestDto:
       description: "DTO de Organização, usado para a ação de criar organização e vincular\
         \ tenants/conta faturamento"
@@ -2257,6 +2311,15 @@ components:
         codigoUf: 51
         uf: PE
         cep: 52000000
+    EtapaEntregaMercadoLivreDto:
+      description: |
+        Etapa da entrega informada na landing page do Mercado Livre (ADO-103409)
+          * `LINE_HAUL` - Também chamada de "Middle"
+      type: string
+      enum:
+        - FIRST_MILE
+        - LINE_HAUL
+        - LAST_MILE
     FeatureFlagDto:
       type: object
       properties:
@@ -2529,6 +2592,23 @@ components:
           type: array
           items:
             type: string
+    OrganizacaoMercadoLivreDto:
+      description: Resultado do cadastro feito pela landing page do Mercado Livre
+        (ADO-103409)
+      type: object
+      properties:
+        id:
+          description: Id da organização criada
+          type: string
+        nome:
+          description: Nome da organização e dos ambientes
+          type: string
+        clienteExistente:
+          description: Indica se o CNPJ já tinha organização antes deste cadastro
+          type: boolean
+        mensagem:
+          description: Texto pronto para a notificação
+          type: string
     OrganizacaoTenantDto:
       type: object
       properties:
