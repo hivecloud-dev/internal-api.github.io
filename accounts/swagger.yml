@@ -1607,6 +1607,31 @@ components:
         sistemaPagamento:
           description: Sistema de pagamento
           $ref: '#/components/schemas/SistemaPagamentoDto'
+    ContraCteDto:
+      description: "DTO que representa um plano de Contra CT-e contratado pelo tenant\
+        \ para um CNPJ.\r\nCompõe TenantPlanoDto."
+      type: object
+      properties:
+        nomePlano:
+          description: Nome do plano de Contra CT-e contratado.
+          type: string
+        limite:
+          description: Limite de uso do plano de Contra CT-e.
+          type: string
+        radicalCnpj:
+          description: Radical do CNPJ (8 primeiros dígitos) vinculado a este plano
+            de Contra CT-e.
+          type: string
+        sistemaPagamento:
+          description: Sistema de pagamento utilizado para este plano de Contra CT-e.
+          $ref: '#/components/schemas/SistemaPagamentoDto'
+        idSistemaPagamento:
+          description: Identificador do plano no sistema de pagamento.
+          type: string
+        liberado:
+          description: Indica se o plano de Contra CT-e está liberado (assinatura
+            ATIVA ou ATIVATEMPORARIAMENTE).
+          type: boolean
     ControleContaCriacaoResultadoDto:
       description: "Equivalente REST de CreateControleContaResponse.ControleContaCreationResultIntegrationType\r\
         \n(SOAP), um item por elemento da lista enviada em POST /v1/controle-conta."
@@ -2971,6 +2996,11 @@ components:
           type: array
           items:
             $ref: '#/components/schemas/CiotDto'
+        contraCte:
+          description: "Planos de Contra CT-e, um por CNPJ contratado."
+          type: array
+          items:
+            $ref: '#/components/schemas/ContraCteDto'
     TenantPropertyDto:
       description: "DTO que representa uma propriedade customizada (chave-valor) de\
         \ um tenant.\r\nCompõe TenantDto e é carregado sob demanda via loadWith=tenant.tenantProperty."
