@@ -13122,6 +13122,18 @@ components:
           type: boolean
         validarDocumentoJaUtilizado:
           type: boolean
+        permitirAlterarCteIntegrado:
+          type: boolean
+          description: Permite editar, excluir, emitir e cancelar CT-es gerados por integração (ADO-103340)
+        cteIntegradoAlteradoEm:
+          type: string
+          format: date-time
+          readOnly: true
+          description: Data/hora da última alteração de permitirAlterarCteIntegrado (somente leitura)
+        cteIntegradoAlteradoPor:
+          type: string
+          readOnly: true
+          description: Usuário da última alteração de permitirAlterarCteIntegrado (somente leitura)
     OperacaoCalculoIcms:
       type: object
       properties:
